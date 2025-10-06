@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Básica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .calculadora {
+            background: #2d3748;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            width: 420px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 15px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .logo-placeholder {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .logo-placeholder h2 {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .titulo {
+            color: #fff;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .pantalla {
+            background: #1a202c;
+            color: #fff;
+            font-size: 42px;
+            text-align: right;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 90px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            border: 2px solid #4a5568;
+        }
+
+        .historial {
+            color: #a0aec0;
+            font-size: 18px;
+            min-height: 25px;
+            margin-bottom: 5px;
+        }
+
+        .resultado {
+            font-weight: bold;
+        }
+
+        .botones {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 25px;
+            font-size: 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .numero {
+            background: #4a5568;
+            color: #fff;
+        }
+
+        .numero:hover {
+            background: #5a6778;
+        }
+
+        .operador {
+            background: #ed8936;
+            color: #fff;
+        }
+
+        .operador:hover {
+            background: #f6ad55;
+        }
+
+        .igual {
+            background: #48bb78;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .igual:hover {
+            background: #68d391;
+        }
+
+        .limpiar {
+            background: #f56565;
+            color: #fff;
+        }
+
+        .limpiar:hover {
+            background: #fc8181;
+        }
+
+        .borrar {
+            background: #ed8936;
+            color: #fff;
+        }
+
+        .borrar:hover {
+            background: #f6ad55;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculadora">
+        <div class="header">
+            <!-- INSTRUCCIONES: Descarga el logo del colegio y guárdalo como "logo.png" en la misma carpeta que este archivo HTML -->
+            <!-- Luego cambia src="logo.png" abajo -->
+            <div class="logo-placeholder">
+                <h2 style="color: #667eea; margin: 0;">COLEGIO</h2>
+                <h2 style="color: #764ba2; margin: 0;">MONTE OLIVO</h2>
+            </div>
+            <!-- <img src="logo.png" alt="Logo Colegio Monte Olivo" class="logo"> -->
+            <h1 class="titulo">CALCULADORA</h1>
+        </div>
+        <div class="pantalla">
+            <div class="historial" id="historial"></div>
+            <div class="resultado" id="resultado">0</div>
+        </div>
+        <div class="botones">
+            <button class="limpiar" onclick="limpiar()">C</button>
+            <button class="borrar" onclick="borrar()">←</button>
+            <button class="operador" onclick="agregar('/')">/</button>
+            <button class="operador" onclick="agregar('*')">×</button>
+            
+            <button class="numero" onclick="agregar('7')">7</button>
+            <button class="numero" onclick="agregar('8')">8</button>
+            <button class="numero" onclick="agregar('9')">9</button>
+            <button class="operador" onclick="agregar('-')">-</button>
+            
+            <button class="numero" onclick="agregar('4')">4</button>
+            <button class="numero" onclick="agregar('5')">5</button>
+            <button class="numero" onclick="agregar('6')">6</button>
+            <button class="operador" onclick="agregar('+')">+</button>
+            
+            <button class="numero" onclick="agregar('1')">1</button>
+            <button class="numero" onclick="agregar('2')">2</button>
+            <button class="numero" onclick="agregar('3')">3</button>
+            <button class="numero" onclick="agregar('0')">0</button>
+            
+            <button class="numero" onclick="agregar('.')">.</button>
+            <button class="igual" onclick="calcular()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let valorActual = '0';
+        let valorAnterior = '';
+        let operacion = '';
+        let nuevoNumero = true;
+
+        function actualizar() {
+            document.getElementById('historial').textContent = valorAnterior + ' ' + operacion;
+            document.getElementById('resultado').textContent = valorActual;
+        }
+
+        function agregar(valor) {
+            const operadores = ['+', '-', '*', '/'];
+            
+            if (operadores.includes(valor)) {
+                if (valorAnterior && operacion && !nuevoNumero) {
+                    calcular();
+                }
+                operacion = valor === '*' ? '×' : valor;
+                valorAnterior = valorActual;
+                nuevoNumero = true;
+            } else {
+                if (nuevoNumero) {
+                    valorActual = valor === '.' ? '0.' : valor;
+                    nuevoNumero = false;
+                } else {
+                    if (valor === '.' && valorActual.includes('.')) {
+                        return;
+                    }
+                    valorActual = valorActual === '0' && valor !== '.' ? valor : valorActual + valor;
+                }
+            }
+            actualizar();
+        }
+
+        function limpiar() {
+            valorActual = '0';
+            valorAnterior = '';
+            operacion = '';
+            nuevoNumero = true;
+            actualizar();
+        }
+
+        function borrar() {
+            if (valorActual.length > 1) {
+                valorActual = valorActual.slice(0, -1);
+            } else {
+                valorActual = '0';
+            }
+            actualizar();
+        }
+
+        function calcular() {
+            if (!valorAnterior || !operacion) return;
+            
+            try {
+                const a = parseFloat(valorAnterior);
+                const b = parseFloat(valorActual);
+                let resultado;
+                
+                switch(operacion) {
+                    case '+':
+                        resultado = a + b;
+                        break;
+                    case '-':
+                        resultado = a - b;
+                        break;
+                    case '×':
+                        resultado = a * b;
+                        break;
+                    case '/':
+                        if (b === 0) {
+                            valorActual = 'Error';
+                            valorAnterior = '';
+                            operacion = '';
+                            actualizar();
+                            return;
+                        }
+                        resultado = a / b;
+                        break;
+                }
+                
+                valorActual = String(Math.round(resultado * 100000000) / 100000000);
+                valorAnterior = '';
+                operacion = '';
+                nuevoNumero = true;
+            } catch (error) {
+                valorActual = 'Error';
+            }
+            actualizar();
+        }
+
+        // Soporte para teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key >= '0' && e.key <= '9' || e.key === '.') {
+                agregar(e.key);
+            } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                agregar(e.key);
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calcular();
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                borrar();
+            } else if (e.key === 'Escape') {
+                limpiar();
+            }
+        });
+    </script>
+</body>
+</html>
